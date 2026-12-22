@@ -1,0 +1,604 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:SteamRouteTool.Views"
+        xmlns:vm="using:SteamRouteTool.ViewModels"
+        x:Class="SteamRouteTool.Views.MainWindow"
+        x:ClassModifier="internal"
+        x:DataType="vm:MainViewModel"
+        Title="{Binding WindowTitle}"
+        Width="840"
+        Height="780"
+        MinWidth="720"
+        MinHeight="460"
+        Background="{DynamicResource Brush.Window}"
+        FontSize="14"
+        Foreground="{DynamicResource Brush.Text}"
+        Icon="/Assets/app.ico"
+        TextOptions.TextRenderingMode="Antialias"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.KeyBindings>
+        <KeyBinding Command="{Binding PingAll}" Gesture="F5" />
+    </Window.KeyBindings>
+
+    <Window.Resources>
+        <!-- Latency as a bar and a number. Clicking it pings the row again. -->
+        <DataTemplate x:Key="LatencyCell" DataType="vm:RouteRowViewModel">
+            <Button Height="30"
+                    Margin="0,0,10,0"
+                    Padding="10,0"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Stretch"
+                    AutomationProperties.Name="{Binding PingLabel}"
+                    Command="{Binding $parent[ListBox].((vm:MainViewModel)DataContext).PingRow}"
+                    CommandParameter="{Binding}"
+                    Focusable="False"
+                    Theme="{StaticResource Button.Subtle}"
+                    ToolTip.Tip="Ping again">
+                <Grid Classes="reading" Classes.old="{Binding IsLatencyOld}" ColumnDefinitions="*,68">
+                    <ui:Bar Height="5" Grade="{Binding Grade}" Length="{Binding BarLength}" />
+                    <TextBlock Grid.Column="1"
+                               Classes="number"
+                               Text="{Binding LatencyText}"
+                               TextAlignment="Right" />
+                </Grid>
+            </Button>
+        </DataTemplate>
+
+        <DataTemplate x:Key="BlockCell" DataType="vm:RouteRowViewModel">
+            <DockPanel>
+                <ToggleButton AutomationProperties.Name="{Binding ToggleLabel}"
+                              DockPanel.Dock="Right"
+                              Focusable="False"
+                              IsChecked="{Binding IsBlocked}"
+                              IsEnabled="{Binding $parent[ListBox].((vm:MainViewModel)DataContext).CanEdit}"
+                              Theme="{StaticResource BlockSwitch}"
+                              ToolTip.Tip="{Binding ToggleLabel}" />
+                <TextBlock VerticalAlignment="Center"
+                           Classes="strong"
+                           FontSize="13"
+                           Foreground="{DynamicResource Brush.TextBlocked}"
+                           Text="{Binding BlockLabel}"
+                           TextAlignment="Right" />
+            </DockPanel>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Window.Styles>
+        <!-- Rows -->
+        <Style Selector="Border.row">
+            <Setter Property="Margin" Value="6,1" />
+            <Setter Property="Padding" Value="0,0,12,0" />
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>
+        <Style Selector="Border.row.blocked">
+            <Setter Property="Background" Value="{DynamicResource Brush.BlockedRow}" />
+        </Style>
+        <Style Selector="ui|LineIcon.arrow">
+            <Setter Property="RenderTransform" Value="none" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.12" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="ui|LineIcon.arrow.expanded">
+            <Setter Property="RenderTransform" Value="rotate(90deg)" />
+        </Style>
+        <Style Selector="Grid.reading.old">
+            <Setter Property="Opacity" Value="0.5" />
+        </Style>
+
+        <!-- Latency bars -->
+        <Style Selector="ui|Bar">
+            <Setter Property="Track" Value="{DynamicResource Brush.Track}" />
+        </Style>
+        <Style Selector="ui|Bar:good">
+            <Setter Property="Fill" Value="{DynamicResource Brush.Good}" />
+        </Style>
+        <Style Selector="ui|Bar:fair">
+            <Setter Property="Fill" Value="{DynamicResource Brush.Fair}" />
+        </Style>
+        <Style Selector="ui|Bar:poor">
+            <Setter Property="Fill" Value="{DynamicResource Brush.Poor}" />
+        </Style>
+
+        <!-- The arrow next to the heading the list is sorted by -->
+        <Style Selector="ui|LineIcon.sort">
+            <Setter Property="Data" Value="{StaticResource Icon.ArrowUp}" />
+            <Setter Property="Width" Value="13" />
+            <Setter Property="Height" Value="13" />
+            <Setter Property="Margin" Value="6,1,0,0" />
+        </Style>
+        <Style Selector="ui|LineIcon.sort.descending">
+            <Setter Property="RenderTransform" Value="rotate(180deg)" />
+        </Style>
+
+        <!-- Notices -->
+        <Style Selector="Border.notice">
+            <Setter Property="Background" Value="{DynamicResource Brush.WarningBack}" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource Brush.WarningText}" />
+        </Style>
+        <Style Selector="Border.notice.error">
+            <Setter Property="Background" Value="{DynamicResource Brush.ErrorBack}" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource Brush.ErrorText}" />
+        </Style>
+
+        <!-- Menus -->
+        <Style Selector="FlyoutPresenter">
+            <Setter Property="Padding" Value="8" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="MaxWidth" Value="420" />
+        </Style>
+        <Style Selector="ContextMenu">
+            <Setter Property="Padding" Value="6" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="FontSize" Value="14" />
+        </Style>
+        <Style Selector="ContextMenu > MenuItem">
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="10,7" />
+        </Style>
+        <Style Selector="TextBox">
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="MinHeight" Value="36" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="ToolTip">
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Padding" Value="10,6" />
+        </Style>
+    </Window.Styles>
+
+    <Grid Margin="20,14,20,14" RowDefinitions="Auto,Auto,Auto,*,Auto">
+
+        <!-- Game -->
+        <Grid ColumnDefinitions="*,Auto">
+            <StackPanel HorizontalAlignment="Left">
+                <Button Name="GameButton"
+                        Height="42"
+                        Margin="-10,0,0,0"
+                        Padding="10,0"
+                        HorizontalAlignment="Left"
+                        AutomationProperties.Name="{Binding Game.Name, StringFormat='{}{0}, change game'}"
+                        Theme="{StaticResource Button.Subtle}"
+                        ToolTip.Tip="Change game">
+                    <DockPanel>
+                        <ui:LineIcon Width="20"
+                                     Height="20"
+                                     Margin="8,3,0,0"
+                                     Data="{StaticResource Icon.ChevronDown}"
+                                     DockPanel.Dock="Right"
+                                     Foreground="{DynamicResource Brush.TextMuted}" />
+                        <TextBlock Classes="title" Text="{Binding Game.Name}" TextTrimming="CharacterEllipsis" />
+                    </DockPanel>
+                    <Button.Flyout>
+                        <Flyout Closed="OnGameMenuClosed" Opened="OnGameMenuOpened" Placement="BottomEdgeAlignedLeft">
+                            <StackPanel Width="320" TextOptions.TextRenderingMode="Antialias" XYFocus.NavigationModes="Keyboard">
+                                <ItemsControl Name="GameChoices" ItemsSource="{Binding GamePicker.Choices}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="vm:GameChoice">
+                                            <Button AutomationProperties.Name="{Binding Game.Name}"
+                                                    Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).GamePicker.Choose}"
+                                                    CommandParameter="{Binding}"
+                                                    Theme="{StaticResource Button.MenuEntry}">
+                                                <DockPanel>
+                                                    <ui:LineIcon Width="16"
+                                                                 Height="16"
+                                                                 Margin="0,0,10,0"
+                                                                 Data="{StaticResource Icon.Check}"
+                                                                 DockPanel.Dock="Left"
+                                                                 Opacity="{Binding IsCurrent, Converter={x:Static ui:Converters.OneIfTrue}}" />
+                                                    <TextBlock VerticalAlignment="Center"
+                                                               Classes="muted number"
+                                                               DockPanel.Dock="Right"
+                                                               Text="{Binding Game.AppId}" />
+                                                    <TextBlock Text="{Binding Game.Name}" TextTrimming="CharacterEllipsis" />
+                                                </DockPanel>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <Border Height="1" Margin="4,8" Background="{DynamicResource Brush.Border}" />
+
+                                <Grid Margin="4,2,4,4" ColumnDefinitions="*,Auto">
+                                    <TextBox Name="AppIdBox"
+                                             AutomationProperties.Name="Other app ID or store link"
+                                             KeyDown="OnAppIdKeyDown"
+                                             PlaceholderText="Other app ID or store link"
+                                             Text="{Binding GamePicker.AppIdText}" />
+                                    <Button Grid.Column="1"
+                                            Margin="8,0,0,0"
+                                            Command="{Binding GamePicker.ChooseAppId}"
+                                            Content="Open"
+                                            Theme="{StaticResource Button.Accent}" />
+                                </Grid>
+                                <TextBlock Margin="6,2,4,6"
+                                           Classes="muted"
+                                           Foreground="{DynamicResource Brush.ErrorText}"
+                                           IsVisible="{Binding GamePicker.Error, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                           Text="{Binding GamePicker.Error}"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
+                <TextBlock Margin="0,2,0,0" Classes="muted number" Text="{Binding GameDetail}" />
+            </StackPanel>
+
+            <Button Grid.Column="1"
+                    VerticalAlignment="Top"
+                    AutomationProperties.Name="About and shortcuts"
+                    Theme="{StaticResource Button.Icon}"
+                    ToolTip.Tip="About and shortcuts">
+                <ui:LineIcon Width="19" Height="19" Data="{StaticResource Icon.Info}" />
+                <Button.Flyout>
+                    <Flyout Placement="BottomEdgeAlignedRight">
+                        <StackPanel Width="340" Margin="12,8,12,10" TextOptions.TextRenderingMode="Antialias">
+                            <TextBlock Classes="subtitle" Text="SteamRouteTool" />
+                            <TextBlock Name="VersionText" Margin="0,3,0,0" Classes="muted" />
+                            <TextBlock Margin="0,14,0,0"
+                                       LineHeight="20"
+                                       Text="What you block stays blocked after closing this window, for every program on this computer, until you unblock it here."
+                                       TextWrapping="Wrap" />
+                            <TextBlock Margin="0,10,0,0"
+                                       Classes="muted"
+                                       LineHeight="19"
+                                       Text="{Binding FirewallHint}"
+                                       TextWrapping="Wrap" />
+                            <TextBlock Margin="0,16,0,6" Classes="strong" Text="Shortcuts" />
+                            <Grid ColumnDefinitions="76,*" RowDefinitions="24,24,24,24,24,24">
+                                <TextBlock Classes="muted" Text="Space" />
+                                <TextBlock Grid.Column="1" Text="Block or unblock the selected row" />
+                                <TextBlock Grid.Row="1" Classes="muted" Text="Enter" />
+                                <TextBlock Grid.Row="1" Grid.Column="1" Text="Show or hide a location's relays" />
+                                <TextBlock Grid.Row="2" Classes="muted" Text="← →" />
+                                <TextBlock Grid.Row="2" Grid.Column="1" Text="Step into or out of a location" />
+                                <TextBlock Grid.Row="3" Classes="muted" Text="Ctrl+C" />
+                                <TextBlock Grid.Row="3" Grid.Column="1" Text="Copy IP addresses" />
+                                <TextBlock Grid.Row="4" Classes="muted" Text="Ctrl+F" />
+                                <TextBlock Grid.Row="4" Grid.Column="1" Text="Filter" />
+                                <TextBlock Grid.Row="5" Classes="muted" Text="F5" />
+                                <TextBlock Grid.Row="5" Grid.Column="1" Text="Ping all" />
+                            </Grid>
+                        </StackPanel>
+                    </Flyout>
+                </Button.Flyout>
+            </Button>
+        </Grid>
+
+        <!-- Filter and ping -->
+        <Grid Grid.Row="1" Margin="0,16,0,0" ColumnDefinitions="*,Auto">
+            <TextBox Name="FilterBox"
+                     AutomationProperties.Name="Filter"
+                     PlaceholderText="Filter by location, code or IP address"
+                     Text="{Binding Routes.Filter}">
+                <TextBox.InnerLeftContent>
+                    <ui:LineIcon Width="16"
+                                 Height="16"
+                                 Margin="12,0,2,0"
+                                 Data="{StaticResource Icon.Search}"
+                                 Foreground="{DynamicResource Brush.TextMuted}" />
+                </TextBox.InnerLeftContent>
+                <TextBox.InnerRightContent>
+                    <Button Width="28"
+                            Height="28"
+                            Margin="4,0"
+                            AutomationProperties.Name="Clear filter"
+                            Command="{Binding Routes.ClearFilter}"
+                            CornerRadius="6"
+                            Focusable="False"
+                            IsVisible="{Binding Routes.Filter, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                            Theme="{StaticResource Button.Icon}"
+                            ToolTip.Tip="Clear filter (Esc)">
+                        <ui:LineIcon Width="15" Height="15" Data="{StaticResource Icon.Close}" />
+                    </Button>
+                </TextBox.InnerRightContent>
+            </TextBox>
+
+            <Button Grid.Column="1"
+                    MinWidth="122"
+                    Margin="10,0,0,0"
+                    Command="{Binding PingAll}"
+                    Theme="{StaticResource Button.Accent}"
+                    ToolTip.Tip="Measure every listed location again (F5)">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <ui:LineIcon Width="15" Height="15" Data="{StaticResource Icon.Refresh}" />
+                    <TextBlock IsVisible="{Binding !IsPinging}" Text="Ping all" />
+                    <TextBlock IsVisible="{Binding IsPinging}" Text="Pinging…" />
+                </StackPanel>
+            </Button>
+        </Grid>
+
+        <!-- Notice -->
+        <Border Grid.Row="2"
+                Margin="0,14,0,0"
+                Padding="14,11,8,12"
+                Classes="notice"
+                Classes.error="{Binding Notice?.IsError, TargetNullValue=False}"
+                CornerRadius="10"
+                IsVisible="{Binding Notice, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <ui:LineIcon Width="19"
+                             Height="19"
+                             Margin="0,1,12,0"
+                             VerticalAlignment="Top"
+                             Data="{StaticResource Icon.Alert}" />
+                <StackPanel Grid.Column="1" Spacing="3">
+                    <TextBlock Classes="strong"
+                               Text="{Binding Notice?.Title}"
+                               TextWrapping="Wrap" />
+                    <TextBlock Foreground="{DynamicResource Brush.Text}"
+                               LineHeight="20"
+                               Text="{Binding Notice?.Message}"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+                <Button Grid.Column="2"
+                        Width="30"
+                        Height="30"
+                        Margin="8,-4,0,0"
+                        VerticalAlignment="Top"
+                        AutomationProperties.Name="Dismiss"
+                        Command="{Binding DismissNotice}"
+                        Theme="{StaticResource Button.Icon}"
+                        ToolTip.Tip="Dismiss">
+                    <ui:LineIcon Width="15" Height="15" Data="{StaticResource Icon.Close}" />
+                </Button>
+            </Grid>
+        </Border>
+
+        <!-- Routes -->
+        <Border Grid.Row="3"
+                Margin="0,14,0,0"
+                Background="{DynamicResource Brush.Card}"
+                BorderBrush="{DynamicResource Brush.Border}"
+                BorderThickness="1"
+                CornerRadius="12">
+            <Panel>
+                <Grid IsVisible="{Binding State, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static vm:ListState.Ready}}"
+                      RowDefinitions="Auto,Auto,*">
+
+                    <ui:RouteColumns Height="42" Margin="6,0,18,0">
+                        <Button Grid.Column="1"
+                                Margin="-8,0,0,0"
+                                HorizontalAlignment="Left"
+                                Command="{Binding Routes.SortByLocation}"
+                                Theme="{StaticResource Button.Heading}"
+                                ToolTip.Tip="Sort by name">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Location" />
+                                <ui:LineIcon Classes="sort"
+                                             Classes.descending="{Binding Routes.IsDescending}"
+                                             IsVisible="{Binding Routes.Sort, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static vm:RouteSort.Location}}" />
+                            </StackPanel>
+                        </Button>
+                        <Button Grid.Column="3"
+                                Margin="2,0,0,0"
+                                HorizontalAlignment="Left"
+                                Command="{Binding Routes.SortByPing}"
+                                Theme="{StaticResource Button.Heading}"
+                                ToolTip.Tip="Sort by ping">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Ping" />
+                                <ui:LineIcon Classes="sort"
+                                             Classes.descending="{Binding Routes.IsDescending}"
+                                             IsVisible="{Binding Routes.Sort, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static vm:RouteSort.Ping}}" />
+                            </StackPanel>
+                        </Button>
+                        <Button Grid.Column="4"
+                                HorizontalAlignment="Right"
+                                Command="{Binding ToggleShownBlocks}"
+                                Content="{Binding Routes.ToggleShownLabel}"
+                                Foreground="{DynamicResource Brush.Focus}"
+                                Theme="{StaticResource Button.Heading}"
+                                ToolTip.Tip="Applies to every location in the list below" />
+                    </ui:RouteColumns>
+
+                    <!-- The line under the headings doubles as the progress bar. -->
+                    <Panel Grid.Row="1" Height="2" Margin="14,0">
+                        <Border Height="1" Background="{DynamicResource Brush.Border}" />
+                        <ui:Bar Fill="{DynamicResource Brush.Accent}"
+                                IsVisible="{Binding IsPinging}"
+                                Length="{Binding PingProgress}"
+                                Track="Transparent" />
+                        <ProgressBar Height="2"
+                                     MinHeight="2"
+                                     Background="Transparent"
+                                     Foreground="{DynamicResource Brush.Accent}"
+                                     IsIndeterminate="{Binding IsLoading}"
+                                     IsVisible="{Binding IsLoading}" />
+                    </Panel>
+
+                    <ListBox Name="RouteList"
+                             Grid.Row="2"
+                             Margin="0,4,0,6"
+                             Padding="0"
+                             AutomationProperties.Name="Routes"
+                             Background="Transparent"
+                             ItemContainerTheme="{StaticResource RouteRow}"
+                             ItemsSource="{Binding Routes.Rows}"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             SelectedItem="{Binding Routes.SelectedRow}">
+                        <ListBox.ContextMenu>
+                            <ContextMenu TextOptions.TextRenderingMode="Antialias">
+                                <MenuItem Command="{Binding ToggleBlock}"
+                                          CommandParameter="{Binding Routes.SelectedRow}"
+                                          Header="{Binding Routes.SelectedRow?.ToggleLabel}"
+                                          InputGesture="Space" />
+                                <MenuItem Command="{Binding PingRow}"
+                                          CommandParameter="{Binding Routes.SelectedRow}"
+                                          Header="{Binding Routes.SelectedRow?.PingLabel}" />
+                                <MenuItem Command="{Binding CopyAddresses}"
+                                          CommandParameter="{Binding Routes.SelectedRow}"
+                                          Header="{Binding Routes.SelectedRow?.CopyLabel}"
+                                          InputGesture="Ctrl+C" />
+                            </ContextMenu>
+                        </ListBox.ContextMenu>
+                        <ListBox.DataTemplates>
+                            <DataTemplate DataType="vm:LocationViewModel">
+                                <Border Classes="row" Classes.blocked="{Binding IsFullyBlocked}">
+                                    <ui:RouteColumns Height="38">
+                                        <ui:LineIcon Width="16"
+                                                     Height="16"
+                                                     Classes="arrow"
+                                                     Classes.expanded="{Binding IsExpanded}"
+                                                     Data="{StaticResource Icon.ChevronRight}"
+                                                     Foreground="{DynamicResource Brush.TextMuted}"
+                                                     IsVisible="{Binding CanExpand}" />
+                                        <TextBlock Grid.Column="1"
+                                                   Margin="0,0,10,0"
+                                                   VerticalAlignment="Center"
+                                                   Classes="name"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   ToolTip.Tip="{Binding Name}">
+                                            <Run Text="{Binding City}" />
+                                            <Run Text="  " />
+                                            <Run FontSize="13"
+                                                 FontWeight="Normal"
+                                                 Foreground="{DynamicResource Brush.TextMuted}"
+                                                 Text="{Binding Detail}" />
+                                        </TextBlock>
+                                        <TextBlock Grid.Column="2"
+                                                   VerticalAlignment="Center"
+                                                   Classes="muted"
+                                                   Text="{Binding Code}" />
+                                        <ContentControl Grid.Column="3"
+                                                        VerticalAlignment="Center"
+                                                        HorizontalContentAlignment="Stretch"
+                                                        Content="{Binding}"
+                                                        ContentTemplate="{StaticResource LatencyCell}" />
+                                        <ContentControl Grid.Column="4"
+                                                        HorizontalContentAlignment="Stretch"
+                                                        Content="{Binding}"
+                                                        ContentTemplate="{StaticResource BlockCell}" />
+                                    </ui:RouteColumns>
+                                </Border>
+                            </DataTemplate>
+
+                            <DataTemplate DataType="vm:RelayViewModel">
+                                <Border Classes="row" Classes.blocked="{Binding IsFullyBlocked}">
+                                    <ui:RouteColumns Height="34">
+                                        <TextBlock Grid.Column="1"
+                                                   Margin="16,0,0,0"
+                                                   VerticalAlignment="Center"
+                                                   Classes="number"
+                                                   Foreground="{DynamicResource Brush.TextMuted}"
+                                                   Text="{Binding Address}" />
+                                        <ContentControl Grid.Column="3"
+                                                        VerticalAlignment="Center"
+                                                        HorizontalContentAlignment="Stretch"
+                                                        Content="{Binding}"
+                                                        ContentTemplate="{StaticResource LatencyCell}" />
+                                        <ContentControl Grid.Column="4"
+                                                        HorizontalContentAlignment="Stretch"
+                                                        Content="{Binding}"
+                                                        ContentTemplate="{StaticResource BlockCell}" />
+                                    </ui:RouteColumns>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.DataTemplates>
+                    </ListBox>
+                </Grid>
+
+                <!-- Shown instead of the list when there is nothing in it. -->
+                <StackPanel MaxWidth="440"
+                            Margin="24"
+                            VerticalAlignment="Center"
+                            IsVisible="{Binding State, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static vm:ListState.Loading}}"
+                            Spacing="16">
+                    <TextBlock Classes="subtitle" Text="Loading routes…" TextAlignment="Center" />
+                    <ProgressBar Width="160"
+                                 Height="3"
+                                 MinHeight="3"
+                                 HorizontalAlignment="Center"
+                                 Foreground="{DynamicResource Brush.Accent}"
+                                 IsIndeterminate="{Binding IsLoading}" />
+                </StackPanel>
+
+                <StackPanel MaxWidth="440"
+                            Margin="24"
+                            VerticalAlignment="Center"
+                            IsVisible="{Binding State, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static vm:ListState.Failed}}"
+                            Spacing="10">
+                    <ui:LineIcon Width="36"
+                                 Height="36"
+                                 Data="{StaticResource Icon.Offline}"
+                                 Foreground="{DynamicResource Brush.TextMuted}" />
+                    <TextBlock Margin="0,6,0,0"
+                               Classes="subtitle"
+                               Text="The routes could not be loaded"
+                               TextAlignment="Center" />
+                    <TextBlock Classes="muted"
+                               FontSize="14"
+                               LineHeight="20"
+                               Text="{Binding LoadError}"
+                               TextAlignment="Center"
+                               TextWrapping="Wrap" />
+                    <Button Margin="0,8,0,0"
+                            HorizontalAlignment="Center"
+                            Command="{Binding Retry}"
+                            Content="Try again"
+                            Theme="{StaticResource Button.Outlined}" />
+                </StackPanel>
+
+                <StackPanel MaxWidth="440"
+                            Margin="24"
+                            VerticalAlignment="Center"
+                            IsVisible="{Binding State, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static vm:ListState.NoMatch}}"
+                            Spacing="10">
+                    <ui:LineIcon Width="34"
+                                 Height="34"
+                                 Data="{StaticResource Icon.Search}"
+                                 Foreground="{DynamicResource Brush.TextMuted}" />
+                    <TextBlock Margin="0,6,0,0"
+                               Classes="subtitle"
+                               Text="{Binding Routes.NoMatchText}"
+                               TextAlignment="Center"
+                               TextWrapping="Wrap" />
+                    <Button Margin="0,8,0,0"
+                            HorizontalAlignment="Center"
+                            Command="{Binding Routes.ClearFilter}"
+                            Content="Clear filter"
+                            Theme="{StaticResource Button.Outlined}" />
+                </StackPanel>
+            </Panel>
+        </Border>
+
+        <!-- What is blocked -->
+        <DockPanel Grid.Row="4" Margin="0,14,0,0">
+            <Button Command="{Binding ClearRules}"
+                    Content="Clear rules"
+                    DockPanel.Dock="Right"
+                    Theme="{StaticResource Button.Outlined}"
+                    ToolTip.Tip="Unblock everything: removes every firewall rule this tool created, for all games" />
+            <TextBlock Margin="16,0"
+                       VerticalAlignment="Center"
+                       Classes="muted"
+                       DockPanel.Dock="Right"
+                       Text="{Binding Status}" />
+            <Ellipse Width="9"
+                     Height="9"
+                     Margin="2,1,10,0"
+                     Classes="light"
+                     Classes.blocking="{Binding IsAnythingBlocked}"
+                     DockPanel.Dock="Left"
+                     IsVisible="{Binding Summary, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <Ellipse.Styles>
+                    <Style Selector="Ellipse.light">
+                        <Setter Property="Fill" Value="{DynamicResource Brush.Outline}" />
+                    </Style>
+                    <Style Selector="Ellipse.light.blocking">
+                        <Setter Property="Fill" Value="{DynamicResource Brush.Blocked}" />
+                    </Style>
+                </Ellipse.Styles>
+            </Ellipse>
+            <TextBlock VerticalAlignment="Center"
+                       FontWeight="Medium"
+                       Text="{Binding Summary}"
+                       TextTrimming="CharacterEllipsis"
+                       ToolTip.Tip="{Binding Summary}" />
+        </DockPanel>
+    </Grid>
+</Window>

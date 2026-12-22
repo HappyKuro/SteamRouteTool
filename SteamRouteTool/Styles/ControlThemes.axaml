@@ -1,0 +1,201 @@
+<!-- How the app's own buttons, switches and rows look. Colours come from Colors.axaml. -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:vm="using:SteamRouteTool.ViewModels">
+
+    <!-- No background until the mouse is over it. The other buttons build on this one. -->
+    <ControlTheme x:Key="Button.Subtle" TargetType="Button">
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Padding" Value="14,0" />
+        <Setter Property="Height" Value="36" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel>
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}" />
+                    <!-- Tints the button with its own text colour, so it suits every background. -->
+                    <Border Name="Shade"
+                            Background="{TemplateBinding Foreground}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            Opacity="0" />
+                    <ContentPresenter Name="PART_ContentPresenter"
+                                      Margin="{TemplateBinding Padding}"
+                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}" />
+                    <Border Name="FocusRing"
+                            Margin="-2"
+                            BorderBrush="{DynamicResource Brush.Focus}"
+                            BorderThickness="2"
+                            CornerRadius="10"
+                            IsHitTestVisible="False"
+                            IsVisible="False" />
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover /template/ Border#Shade">
+            <Setter Property="Opacity" Value="0.08" />
+        </Style>
+        <Style Selector="^:flyout-open /template/ Border#Shade">
+            <Setter Property="Opacity" Value="0.08" />
+        </Style>
+        <Style Selector="^:pressed /template/ Border#Shade">
+            <Setter Property="Opacity" Value="0.15" />
+        </Style>
+        <Style Selector="^:focus-visible /template/ Border#FocusRing">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="0.4" />
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="Button.Outlined" TargetType="Button" BasedOn="{StaticResource Button.Subtle}">
+        <Setter Property="Background" Value="{DynamicResource Brush.Card}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+    </ControlTheme>
+
+    <ControlTheme x:Key="Button.Accent" TargetType="Button" BasedOn="{StaticResource Button.Subtle}">
+        <Setter Property="Foreground" Value="{DynamicResource Brush.AccentText}" />
+        <Setter Property="Background" Value="{DynamicResource Brush.Accent}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </ControlTheme>
+
+    <ControlTheme x:Key="Button.Icon" TargetType="Button" BasedOn="{StaticResource Button.Subtle}">
+        <Setter Property="Foreground" Value="{DynamicResource Brush.TextMuted}" />
+        <Setter Property="Width" Value="36" />
+        <Setter Property="Padding" Value="0" />
+    </ControlTheme>
+
+    <!-- Column headings that can be clicked. -->
+    <ControlTheme x:Key="Button.Heading" TargetType="Button" BasedOn="{StaticResource Button.Subtle}">
+        <Setter Property="Foreground" Value="{DynamicResource Brush.TextMuted}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="Padding" Value="8,0" />
+        <Setter Property="CornerRadius" Value="6" />
+    </ControlTheme>
+
+    <ControlTheme x:Key="Button.MenuEntry" TargetType="Button" BasedOn="{StaticResource Button.Subtle}">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Padding" Value="10,0" />
+        <Setter Property="CornerRadius" Value="6" />
+    </ControlTheme>
+
+    <!--
+        The block switch: grey and to the left when a route is open, red and to the right when it is
+        blocked, a dash in the middle when only some of a location's relays are.
+    -->
+    <ControlTheme x:Key="BlockSwitch" TargetType="ToggleButton">
+        <Setter Property="Width" Value="54" />
+        <Setter Property="Height" Value="36" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel Background="Transparent">
+                    <Border Name="Track"
+                            Width="38"
+                            Height="20"
+                            BorderBrush="{DynamicResource Brush.Outline}"
+                            BorderThickness="1.5"
+                            CornerRadius="10">
+                        <Border Name="Thumb"
+                                Width="11"
+                                Height="11"
+                                Margin="3,0"
+                                HorizontalAlignment="Left"
+                                VerticalAlignment="Center"
+                                Background="{DynamicResource Brush.Outline}"
+                                CornerRadius="6" />
+                    </Border>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover">
+            <Style Selector="^ /template/ Border#Track">
+                <Setter Property="BorderBrush" Value="{DynamicResource Brush.Text}" />
+            </Style>
+            <Style Selector="^ /template/ Border#Thumb">
+                <Setter Property="Background" Value="{DynamicResource Brush.Text}" />
+            </Style>
+        </Style>
+        <Style Selector="^:checked">
+            <Style Selector="^ /template/ Border#Track">
+                <Setter Property="Background" Value="{DynamicResource Brush.Blocked}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Brush.Blocked}" />
+            </Style>
+            <Style Selector="^ /template/ Border#Thumb">
+                <Setter Property="Background" Value="{DynamicResource Brush.AccentText}" />
+                <Setter Property="HorizontalAlignment" Value="Right" />
+            </Style>
+        </Style>
+        <Style Selector="^:indeterminate">
+            <Style Selector="^ /template/ Border#Track">
+                <Setter Property="BorderBrush" Value="{DynamicResource Brush.Blocked}" />
+            </Style>
+            <Style Selector="^ /template/ Border#Thumb">
+                <Setter Property="Background" Value="{DynamicResource Brush.Blocked}" />
+                <Setter Property="HorizontalAlignment" Value="Center" />
+                <Setter Property="Width" Value="14" />
+                <Setter Property="Height" Value="4" />
+                <Setter Property="CornerRadius" Value="2" />
+            </Style>
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="0.4" />
+        </Style>
+    </ControlTheme>
+
+    <!-- What surrounds a row: selection, hover and keyboard focus. -->
+    <ControlTheme x:Key="RouteRow" TargetType="ListBoxItem" x:DataType="vm:RouteRowViewModel">
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
+        <Setter Property="AutomationProperties.Name" Value="{Binding Description}" />
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <!-- The background makes the gaps between rows react to the mouse too. -->
+                <Panel Background="Transparent">
+                    <Border Name="Back" Margin="6,1" CornerRadius="8" />
+                    <Border Name="Shade"
+                            Margin="6,1"
+                            Background="{DynamicResource Brush.Text}"
+                            CornerRadius="8"
+                            Opacity="0" />
+                    <ContentPresenter Name="PART_ContentPresenter"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}" />
+                    <Border Name="FocusRing"
+                            Margin="6,1"
+                            BorderBrush="{DynamicResource Brush.Focus}"
+                            BorderThickness="2"
+                            CornerRadius="8"
+                            IsHitTestVisible="False"
+                            IsVisible="False" />
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:selected /template/ Border#Back">
+            <Setter Property="Background" Value="{DynamicResource Brush.Selected}" />
+        </Style>
+        <Style Selector="^:pointerover /template/ Border#Shade">
+            <Setter Property="Opacity" Value="0.05" />
+        </Style>
+        <Style Selector="^:focus-visible /template/ Border#FocusRing">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+    </ControlTheme>
+
+</ResourceDictionary>

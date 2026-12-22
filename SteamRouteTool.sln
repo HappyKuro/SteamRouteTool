@@ -1,9 +1,11 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 16
-VisualStudioVersion = 16.0.28803.156
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SteamRouteTool", "SteamRouteTool\SteamRouteTool.csproj", "{9B365161-3663-4758-839D-6253A347488F}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SteamRouteTool", "SteamRouteTool\SteamRouteTool.csproj", "{9B365161-3663-4758-839D-6253A347488F}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SteamRouteTool.Tests", "SteamRouteTool.Tests\SteamRouteTool.Tests.csproj", "{5D0C1B0E-7C1B-4B0B-9C57-2C1C0A7E6E41}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -15,6 +17,10 @@ Global
 		{9B365161-3663-4758-839D-6253A347488F}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{9B365161-3663-4758-839D-6253A347488F}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{9B365161-3663-4758-839D-6253A347488F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5D0C1B0E-7C1B-4B0B-9C57-2C1C0A7E6E41}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5D0C1B0E-7C1B-4B0B-9C57-2C1C0A7E6E41}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5D0C1B0E-7C1B-4B0B-9C57-2C1C0A7E6E41}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5D0C1B0E-7C1B-4B0B-9C57-2C1C0A7E6E41}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

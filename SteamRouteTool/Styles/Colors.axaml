@@ -1,0 +1,123 @@
+<!-- The app's colours. The app follows the light or dark mode of the system. -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.ThemeDictionaries>
+
+        <ResourceDictionary x:Key="Dark">
+            <!-- Surfaces -->
+            <SolidColorBrush x:Key="Brush.Window" Color="#15171C" />
+            <SolidColorBrush x:Key="Brush.Card" Color="#1C1F26" />
+            <SolidColorBrush x:Key="Brush.Flyout" Color="#242832" />
+            <SolidColorBrush x:Key="Brush.Border" Color="#30353F" />
+            <SolidColorBrush x:Key="Brush.Selected" Color="#2A3244" />
+            <SolidColorBrush x:Key="Brush.BlockedRow" Color="#1FDB4A50" />
+
+            <!-- Text -->
+            <SolidColorBrush x:Key="Brush.Text" Color="#ECEEF2" />
+            <SolidColorBrush x:Key="Brush.TextMuted" Color="#A5ACB9" />
+            <SolidColorBrush x:Key="Brush.TextBlocked" Color="#FF9A9A" />
+
+            <!-- Controls -->
+            <SolidColorBrush x:Key="Brush.Accent" Color="#2F69DB" />
+            <SolidColorBrush x:Key="Brush.AccentText" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="Brush.Focus" Color="#7FAEFF" />
+            <SolidColorBrush x:Key="Brush.Outline" Color="#7B8393" />
+            <SolidColorBrush x:Key="Brush.Blocked" Color="#DB4A50" />
+
+            <!-- Latency bars -->
+            <SolidColorBrush x:Key="Brush.Track" Color="#30353F" />
+            <SolidColorBrush x:Key="Brush.Good" Color="#46C28B" />
+            <SolidColorBrush x:Key="Brush.Fair" Color="#F2A93B" />
+            <SolidColorBrush x:Key="Brush.Poor" Color="#F0655F" />
+
+            <!-- Notices -->
+            <SolidColorBrush x:Key="Brush.ErrorBack" Color="#3A2228" />
+            <SolidColorBrush x:Key="Brush.ErrorText" Color="#FF9A9A" />
+            <SolidColorBrush x:Key="Brush.WarningBack" Color="#35291A" />
+            <SolidColorBrush x:Key="Brush.WarningText" Color="#F5C26B" />
+
+            <!-- The same colours for the standard text boxes, menus and tooltips -->
+            <StaticResource x:Key="TextControlBackground" ResourceKey="Brush.Card" />
+            <StaticResource x:Key="TextControlBackgroundPointerOver" ResourceKey="Brush.Card" />
+            <StaticResource x:Key="TextControlBackgroundFocused" ResourceKey="Brush.Card" />
+            <StaticResource x:Key="TextControlBorderBrush" ResourceKey="Brush.Border" />
+            <StaticResource x:Key="TextControlBorderBrushPointerOver" ResourceKey="Brush.Outline" />
+            <StaticResource x:Key="TextControlBorderBrushFocused" ResourceKey="Brush.Focus" />
+            <StaticResource x:Key="TextControlForeground" ResourceKey="Brush.Text" />
+            <StaticResource x:Key="TextControlForegroundPointerOver" ResourceKey="Brush.Text" />
+            <StaticResource x:Key="TextControlForegroundFocused" ResourceKey="Brush.Text" />
+            <StaticResource x:Key="TextControlPlaceholderForeground" ResourceKey="Brush.TextMuted" />
+            <StaticResource x:Key="TextControlPlaceholderForegroundPointerOver" ResourceKey="Brush.TextMuted" />
+            <StaticResource x:Key="TextControlPlaceholderForegroundFocused" ResourceKey="Brush.TextMuted" />
+            <x:Double x:Key="TextControlPlaceholderOpacity">0.85</x:Double>
+            <StaticResource x:Key="FlyoutPresenterBackground" ResourceKey="Brush.Flyout" />
+            <StaticResource x:Key="FlyoutBorderThemeBrush" ResourceKey="Brush.Border" />
+            <StaticResource x:Key="MenuFlyoutPresenterBackground" ResourceKey="Brush.Flyout" />
+            <StaticResource x:Key="MenuFlyoutPresenterBorderBrush" ResourceKey="Brush.Border" />
+            <StaticResource x:Key="MenuFlyoutItemKeyboardAcceleratorTextForeground" ResourceKey="Brush.TextMuted" />
+            <StaticResource x:Key="MenuFlyoutItemKeyboardAcceleratorTextForegroundPointerOver" ResourceKey="Brush.TextMuted" />
+            <StaticResource x:Key="ToolTipBackground" ResourceKey="Brush.Flyout" />
+            <StaticResource x:Key="ToolTipForeground" ResourceKey="Brush.Text" />
+            <StaticResource x:Key="ToolTipBorderBrush" ResourceKey="Brush.Border" />
+        </ResourceDictionary>
+
+        <ResourceDictionary x:Key="Light">
+            <!-- Surfaces -->
+            <SolidColorBrush x:Key="Brush.Window" Color="#F4F5F8" />
+            <SolidColorBrush x:Key="Brush.Card" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="Brush.Flyout" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="Brush.Border" Color="#DDE1E8" />
+            <SolidColorBrush x:Key="Brush.Selected" Color="#E4EDFD" />
+            <SolidColorBrush x:Key="Brush.BlockedRow" Color="#17CC3A3F" />
+
+            <!-- Text -->
+            <SolidColorBrush x:Key="Brush.Text" Color="#1A1E26" />
+            <SolidColorBrush x:Key="Brush.TextMuted" Color="#596273" />
+            <SolidColorBrush x:Key="Brush.TextBlocked" Color="#B0282D" />
+
+            <!-- Controls -->
+            <SolidColorBrush x:Key="Brush.Accent" Color="#2563EB" />
+            <SolidColorBrush x:Key="Brush.AccentText" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="Brush.Focus" Color="#1D56CF" />
+            <SolidColorBrush x:Key="Brush.Outline" Color="#7A8292" />
+            <SolidColorBrush x:Key="Brush.Blocked" Color="#CC3A3F" />
+
+            <!-- Latency bars -->
+            <SolidColorBrush x:Key="Brush.Track" Color="#E6E9EE" />
+            <SolidColorBrush x:Key="Brush.Good" Color="#1E9E63" />
+            <SolidColorBrush x:Key="Brush.Fair" Color="#D07A0B" />
+            <SolidColorBrush x:Key="Brush.Poor" Color="#D0403A" />
+
+            <!-- Notices -->
+            <SolidColorBrush x:Key="Brush.ErrorBack" Color="#FCE9E9" />
+            <SolidColorBrush x:Key="Brush.ErrorText" Color="#A32126" />
+            <SolidColorBrush x:Key="Brush.WarningBack" Color="#FDF3DF" />
+            <SolidColorBrush x:Key="Brush.WarningText" Color="#7A4B00" />
+
+            <!-- The same colours for the standard text boxes, menus and tooltips -->
+            <StaticResource x:Key="TextControlBackground" ResourceKey="Brush.Card" />
+            <StaticResource x:Key="TextControlBackgroundPointerOver" ResourceKey="Brush.Card" />
+            <StaticResource x:Key="TextControlBackgroundFocused" ResourceKey="Brush.Card" />
+            <StaticResource x:Key="TextControlBorderBrush" ResourceKey="Brush.Border" />
+            <StaticResource x:Key="TextControlBorderBrushPointerOver" ResourceKey="Brush.Outline" />
+            <StaticResource x:Key="TextControlBorderBrushFocused" ResourceKey="Brush.Focus" />
+            <StaticResource x:Key="TextControlForeground" ResourceKey="Brush.Text" />
+            <StaticResource x:Key="TextControlForegroundPointerOver" ResourceKey="Brush.Text" />
+            <StaticResource x:Key="TextControlForegroundFocused" ResourceKey="Brush.Text" />
+            <StaticResource x:Key="TextControlPlaceholderForeground" ResourceKey="Brush.TextMuted" />
+            <StaticResource x:Key="TextControlPlaceholderForegroundPointerOver" ResourceKey="Brush.TextMuted" />
+            <StaticResource x:Key="TextControlPlaceholderForegroundFocused" ResourceKey="Brush.TextMuted" />
+            <x:Double x:Key="TextControlPlaceholderOpacity">0.85</x:Double>
+            <StaticResource x:Key="FlyoutPresenterBackground" ResourceKey="Brush.Flyout" />
+            <StaticResource x:Key="FlyoutBorderThemeBrush" ResourceKey="Brush.Border" />
+            <StaticResource x:Key="MenuFlyoutPresenterBackground" ResourceKey="Brush.Flyout" />
+            <StaticResource x:Key="MenuFlyoutPresenterBorderBrush" ResourceKey="Brush.Border" />
+            <StaticResource x:Key="MenuFlyoutItemKeyboardAcceleratorTextForeground" ResourceKey="Brush.TextMuted" />
+            <StaticResource x:Key="MenuFlyoutItemKeyboardAcceleratorTextForegroundPointerOver" ResourceKey="Brush.TextMuted" />
+            <StaticResource x:Key="ToolTipBackground" ResourceKey="Brush.Flyout" />
+            <StaticResource x:Key="ToolTipForeground" ResourceKey="Brush.Text" />
+            <StaticResource x:Key="ToolTipBorderBrush" ResourceKey="Brush.Border" />
+        </ResourceDictionary>
+
+    </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>
